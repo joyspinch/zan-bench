@@ -1,0 +1,7 @@
+{
+  "bench_suite": {
+    "arc": true,
+    "out": "tests/conformance/bench_suite.out",
+    "src": "tests/conformance/bench_suite.zan"
+  }
+}
