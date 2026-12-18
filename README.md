@@ -183,6 +183,6 @@ conformance `bench_suite`（74 条断言）：统计原语（中位数奇偶取�
 
 ## 放置
 
-`packages/Zan.Zan.Bench` —— 命名空间 `Zan.Bench`，不依赖任何其它包
+`.zan-packages/Zan.Bench` —— 命名空间 `Zan.Bench`，不依赖任何其它包
 （只用到 `System` / `System.Collections.Generic` / `System.Json` / `System.Text`
 这些 stdlib 既有能力）。
