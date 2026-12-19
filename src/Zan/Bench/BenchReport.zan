@@ -286,9 +286,9 @@ public class BenchReport {
         if (!needEsc) {
             byte[] buf = new byte[n + 2];
             buf[0] = 34;
-            NativeMemory.Copy((nint)buf + (nint)1, (nint)s, n);
+            Buffer.CopyString(s, 0, buf, 1, n);
             buf[n + 1] = 34;
-            return NativeMemory.GetString((nint)buf, 0, n + 2);
+            return Buffer.GetString(buf, 0, n + 2);
         }
         StringBuilder sb = new StringBuilder(n + 16);
         BenchReport.QuoteInto(sb, s);
