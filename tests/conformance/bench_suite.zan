@@ -80,7 +80,11 @@ class BenchSuiteCase {
         // --- 测量循环语义 ---
         BenchRunner runner = new BenchRunner(BenchOptions.Quick());
         int calls = 0;
-        BenchCase c = new BenchCase("inc", () => { calls = calls + 1; });
+        int sink = 0;
+        BenchCase c = new BenchCase("inc", () => {
+            calls = calls + 1;
+            for (int k = 0; k < 200; k++) { sink = sink + k; }
+        });
         BenchResult r = runner.Run(c);
         Check("iteration count is fixed", r.iterations == 3);
         Check("warmup count is recorded", r.warmupIterations == 1);
