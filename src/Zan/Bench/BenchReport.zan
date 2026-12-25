@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Zan.Json;
 
 namespace Zan.Bench;
 
@@ -234,41 +235,28 @@ public class BenchReport {
     // JSON 报告（可存成基线文件）。
     public static string Json(List<BenchResult> results) {
         int n = results == null ? 0 : results.Count;
-        long capL = 32L + (long)n * 192L;
-        int initCap = (capL > 0L && capL < 1048576L) ? (int)capL : 1048576;
-        StringBuilder sb = new StringBuilder(initCap);
-        sb.Append("{\"benchmarks\":[");
-        if (n > 0) {
-            byte[] numBuf = new byte[24];
-            bool emitted = false;
-            for (int i = 0; i < n; i = i + 1) {
-                BenchResult r = results[i];
-                if (r == null) { continue; }
-                if (emitted) { sb.Append(","); }
-                emitted = true;
-                sb.Append("{\"name\":");
-                BenchReport.QuoteInto(sb, r.name);
-                sb.Append(",\"iterations\":");
-                BenchReport.AppendLong(sb, (long)r.iterations, numBuf);
-                sb.Append(",\"medianNs\":");
-                BenchReport.AppendLong(sb, r.medianNs, numBuf);
-                sb.Append(",\"meanNs\":");
-                BenchReport.AppendLong(sb, r.meanNs, numBuf);
-                sb.Append(",\"minNs\":");
-                BenchReport.AppendLong(sb, r.minNs, numBuf);
-                sb.Append(",\"maxNs\":");
-                BenchReport.AppendLong(sb, r.maxNs, numBuf);
-                sb.Append(",\"stdDevNs\":");
-                sb.Append(BenchReport.IsFinite(r.stdDevNs) ? Convert.ToString(r.stdDevNs) : "0");
-                sb.Append(",\"opsPerSecond\":");
-                sb.Append(BenchReport.IsFinite(r.opsPerSecond) ? Convert.ToString(r.opsPerSecond) : "0");
-                sb.Append(",\"allocatedBytes\":");
-                BenchReport.AppendLong(sb, r.allocatedBytes, numBuf);
-                sb.Append("}");
-            }
+        JsonWriter w = new JsonWriter();
+        w.WriteStartObject();
+        w.WritePropertyName("benchmarks");
+        w.WriteStartArray();
+        for (int i = 0; i < n; i = i + 1) {
+            BenchResult r = results[i];
+            if (r == null) { continue; }
+            w.WriteStartObject();
+            w.WriteProperty("name", r.name != null ? r.name : "");
+            w.WriteProperty("iterations", (long)r.iterations);
+            w.WriteProperty("medianNs", r.medianNs);
+            w.WriteProperty("meanNs", r.meanNs);
+            w.WriteProperty("minNs", r.minNs);
+            w.WriteProperty("maxNs", r.maxNs);
+            w.WriteRawProperty("stdDevNs", BenchReport.IsFinite(r.stdDevNs) ? Convert.ToString(r.stdDevNs) : "0");
+            w.WriteRawProperty("opsPerSecond", BenchReport.IsFinite(r.opsPerSecond) ? Convert.ToString(r.opsPerSecond) : "0");
+            w.WriteProperty("allocatedBytes", r.allocatedBytes);
+            w.WriteEndObject();
         }
-        sb.Append("]}\n");
-        return sb.ToString();
+        w.WriteEndArray();
+        w.WriteEndObject();
+        return w.ToString() + "\n";
     }
 
     // JSON 字符串转义（RFC 8259：引号、反斜杠及全部 0x00..0x1F 控制字符）。
