@@ -22,7 +22,7 @@ public class BenchBaseline {
         if (baselineJson == null || baselineJson.Length == 0) {
             throw new BenchException(BenchError.InvalidBaseline, "baseline json is empty");
         }
-        JsonValue root = null;
+        JsonValue? root = null;
         try {
             root = JsonValue.Parse(baselineJson);
         } catch (Exception e) {
